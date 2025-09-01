@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="UTF-8">
+<title>ГАРНЕТ ДЕНТ</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+body { font-family: Arial, sans-serif; margin: 0; padding: 0; background: linear-gradient(135deg, #d4edda, #57a6ca, #21b5da); min-height: 100vh; }
+.container { width: 95%; max-width: 1200px; margin: 20px auto; padding: 10px; }
+h1, h2 { text-align: center; color:#2f4f2f; }
+input, select, button { margin: 5px; padding: 10px; border-radius: 8px; border: 1px solid #ccc; text-align:center; transition:0.3s; }
+button { background: #94b7df; border: none; font-weight: bold; cursor: pointer; color: white; box-shadow: 0 4px 8px rgba(0,0,0,0.2); transition:0.3s; }
+button:hover { background: #4c5ad4; transform: translateY(-2px); box-shadow:0 6px 12px rgba(0,0,0,0.3); }
+table { width: 100%; border-collapse: collapse; margin-top: 10px; background:white; border-radius:12px; overflow:hidden; box-shadow:0 4px 8px rgba(0,0,0,0.1); }
+th, td { border:1px solid #333; padding:8px; text-align:center; }
+.section-card { background: rgba(255,255,255,0.9); padding:20px; margin-top:20px; border-radius:15px; box-shadow:0 4px 15px rgba(0,0,0,0.2); transition:0.3s; }
+.section-card:hover { transform: translateY(-3px); box-shadow:0 8px 20px rgba(0,0,0,0.3); }
+.flex-row { display:flex; justify-content:center; flex-wrap: wrap; gap:10px; align-items:center; margin-bottom:10px; }
+#mainContent { display:none; }
+#licenseBox { margin:100px auto; padding:30px; width:320px; text-align:center; background: rgba(255,255,255,0.95); border-radius:15px; box-shadow:0 4px 15px rgba(0,0,0,0.2); }
+#masterResetBtn { position: fixed; top: 20px; right: 20px; background: #ff6b6b; color:white; padding:10px 15px; border-radius:10px; cursor:pointer; box-shadow:0 4px 8px rgba(0,0,0,0.3); z-index:1000; }
+#masterResetBtn:hover { background:#e4712f; transform:translateY(-2px); }
+@media(max-width:600px){ input, select, button { width:90%; } .flex-row { flex-direction: column; } }
+.summary { margin-top:10px; font-weight:bold; text-align:center; background: rgba(255,255,255,0.8); padding:10px; border-radius:10px; box-shadow:0 2px 6px rgba(0,0,0,0.2); }
+</style>
+</head>
+<body>
+<div class="container">
+
+<div id="masterResetBtn" onclick="masterReset()">Master Reset</div>
+
+<div id="licenseBox">
+  <h2>🔑 Системд нэвтрэх</h2>
+  <div class="flex-row">
+    <input type="password" id="licenseInput" placeholder="Лицензийн код">
+    <button type="button" onclick="toggleLicenseVisibility()">👁️</button>
+  </div>
+  <button onclick="checkLicense()">Нэвтрэх</button>
+</div>
+
+<div id="mainContent">
+
+<h1>ГАРНЕТ ДЕНТ</h1>
+
+<!-- нэр хайх -->
+<div class="section-card">
+  <h2>🔍 ӨВЧТӨН ХАЙХ</h2>
+  <div class="flex-row">
+    <input type="text" id="searchItem" placeholder="Өвчөтний нэрээр хайх" onkeyup="searchInventory()">
+    <input type="text" id="searchSize" placeholder="регистрийн дугаараар хайх" onkeyup="searchInventory()">
+  </div>
+</div>
+
+<!-- Өвчитний бүртгэл -->
+<div class="section-card">
+  <h2>➕ Өвчитний бүртгэл</h2>
+  <div class="flex-row">
+    <input type="text" id="itemName" placeholder="овог нэр">
+    <input type="text" id="itemSize" placeholder="регистрийн дугаар">
+    <input type="number" id="itemQty" placeholder="ямар эмчилгээ хийгдсэн">
+    <input type="number" id="itemPrice" placeholder="дараагийн цаг авалт хэзээ">
+    <input type="password" id="adminPassword" placeholder="Нууц үг">
+    <button onclick="addItem()">Бүртгэх</button>
+  </div>
+  <table id="inventoryTable">
+    <thead>
+      <tr>
+        <th>Овог нэр</th>
+        <th>регистрийн дугаар</th>
+        <th>ямар эмчилгээ хийгдсэн</th>
+        <th>дараагийн цаг авалт хэзээ</th>
+        <th>Засах</th>
+        <th>Устгах</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+</div>
+
+<!-- Өнөөдөрийн үзүүлсэн хүн -->
+<div class="section-card">
+  <h2>💰 Худалдаа</h2>
+  <div class="flex-row">
+    <select id="sellItem"></select>
+    <input type="number" id="sellQty" placeholder="Зарах тоо ширхэг">
+    <button onclick="sellItem()">Зарах</button>
+  </div>
+  
+  <!-- Өнөөдрийн борлуулалт -->
+  <div class="section-card">
+    <h2>📦 Өнөөдрийн борлуулалт</h2>
+    <div class="summary">
+      📦 Өнөөдөр зарсан нийт бараа: <span id="todayTotalQty">0</span> ширхэг <br>
+      💵 Өнөөдрийн нийт борлуулалт: <span id="todayTotalSales">0</span>₮ <br>
+      ✅ Үлдсэн нийт бараа: <span id="todayRemainingQty">0</span> ширхэг
+    </div>
+    <table id="salesTodayTable">
+      <thead>
+        <tr>
+          <th>Барааны нэр</th>
+          <th>Зарах үнэ</th>
+          <th>Тоо ширхэг</th>
+          <th>Нийт дүн</th>
+          <th>Цаг (24ц)</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Огноогоор шүүх -->
+<div class="section-card">
+  <h2>📅 Огноогоор шүүх</h2>
+  <div class="flex-row">
+    <input type="date" id="filterDate">
+    <button onclick="filterSales()">Шүүх</button>
+    <button onclick="clearFilter()">Бүгдийг харуулах</button>
+  </div>
+  <div class="summary">
+    📦 Сонгосон өдрийн нийт бараа: <span id="filterTotalQty">0</span> ширхэг <br>
+    💵 Сонгосон өдрийн нийт борлуулалт: <span id="filterTotalSales">0</span>₮
+  </div>
+  <table id="salesTable">
+    <thead>
+      <tr>
+        <th>овог нэр</th>
+        <th>регистрийн дугаар</th>
+        <th>ямар эмчилгээ хийгдсэн</th>
+        <th>дараагийн цаг авалт хэзээ</th>
+        <th>Огноо + цаг</th>
+        <th>Устах өдөр</th>
+        <th>Үлдсэн хоног</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+</div>
+
+<!-- Нууц үг солих -->
+<div class="section-card">
+  <h2>🔑 Нууц үг солих</h2>
+  <div class="flex-row">
+    <input type="password" id="currentPassword" placeholder="Одоогийн нууц үг">
+    <input type="password" id="newPassword" placeholder="Шинэ нууц үг">
+    <button onclick="changePassword()">Солих</button>
+  </div>
+</div>
+
+<!-- Мэдээлэл экспорт/импорт -->
+<div class="section-card">
+  <h2>💾 Мэдээлэл экспорт/импорт</h2>
+  <div class="flex-row">
+    <button onclick="exportData()">📤 Экспортлох (JSON)</button>
+    <input type="file" id="importFile" accept=".json">
+    <button onclick="importData()">📥 Импортлох</button>
+  </div>
+</div>
+
+</div>
+</div>
+
+<script>
+let inventory = JSON.parse(localStorage.getItem("inventory")) || [];
+let sales = JSON.parse(localStorage.getItem("sales")) || [];
+if(!localStorage.getItem("adminPassword")) localStorage.setItem("adminPassword","1234");
+if(!localStorage.getItem("masterPassword")) localStorage.setItem("masterPassword","MASTER123");
+const LICENSE_KEY = "Kalil@20010130";
+
+if(localStorage.getItem("licenseValid")==="true"){
+  document.getElementById("licenseBox").style.display="none";
+  document.getElementById("mainContent").style.display="block";
+}
+
+function checkLicense(){ const code = document.getElementById("licenseInput").value.trim(); if(code===LICENSE_KEY){ localStorage.setItem("licenseValid","true"); document.getElementById("licenseBox").style.display="none"; document.getElementById("mainContent").style.display="block"; alert("Амжилттай нэвтэрлээ!"); } else alert("Лицензийн код буруу!"); }
+function toggleLicenseVisibility(){ const input=document.getElementById("licenseInput"); input.type=input.type==="password"?"text":"password"; }
+function masterReset(){ const masterCode = prompt("Master reset код оруулна уу:"); if(masterCode===localStorage.getItem("masterPassword")){ const newPass = prompt("Шинэ admin нууц үг оруулна уу:"); if(newPass){ localStorage.setItem("adminPassword", newPass); alert("Нууц үг амжилттай солигдлоо!"); } } else alert("Master код буруу!"); }
+function saveData(){ localStorage.setItem("inventory", JSON.stringify(inventory)); localStorage.setItem("sales", JSON.stringify(sales)); }
+
+function updateInventoryTable(){
+  const tbody=document.querySelector("#inventoryTable tbody"); tbody.innerHTML="";
+  inventory.forEach((item,index)=>{ tbody.innerHTML+=`<tr>
+    <td>${item.name}</td><td>${item.size}</td><td>${item.qty}</td><td>${item.price}</td><td>${item.qty*item.price}</td>
+    <td><button onclick="editItem(${index})">Засах</button></td>
+    <td><button onclick="deleteItem(${index})">Устгах</button></td>
+  </tr>`; });
+  const select=document.getElementById("sellItem"); select.innerHTML="";
+  inventory.forEach((item,i)=>{ select.innerHTML+=`<option value="${i}">${item.name} (${item.size})</option>`; });
+  saveData();
+}
+
+function updateSalesTable(){
+  const tbody=document.querySelector("#salesTable tbody"); tbody.innerHTML="";
+  const now = new Date();
+  sales = sales.filter(sale=>{ const saleDate = new Date(sale.date); const expireDate = new Date(saleDate); expireDate.setDate(expireDate.getDate()+31); return now <= expireDate; });
+
+  sales.forEach(sale=>{
+    const saleDate = new Date(sale.date); const expireDate = new Date(saleDate); expireDate.setDate(expireDate.getDate()+31);
+    const remainingDays = Math.max(Math.ceil((expireDate-now)/(1000*60*60*24)),0);
+    tbody.innerHTML+=`<tr>
+      <td>${sale.name}</td><td>${sale.price}</td><td>${sale.qty}</td><td>${sale.price*sale.qty}</td>
+      <td>${new Date(sale.dateTime).toLocaleString('en-GB')}</td>
+      <td>${expireDate.toISOString().split('T')[0]}</td>
+      <td>${remainingDays}</td>
+    </tr>`;
+  });
+  updateTodaySales();
+  saveData();
+}
+
+function updateTodaySales(){
+  const tbody=document.querySelector("#salesTodayTable tbody"); tbody.innerHTML="";
+  let totalQty=0,totalSales=0,totalRemaining=0;
+  const todayStr = new Date().toLocaleDateString();
+  const now = new Date();
+  inventory.forEach(i=> totalRemaining+=i.qty);
+  sales.forEach(sale=>{
+    const saleDateStr = new Date(sale.date).toLocaleDateString();
+    if(saleDateStr===todayStr){
+      const saleTime = new Date(sale.dateTime); 
+      const time24 = saleTime.getHours().toString().padStart(2,'0')+":"+saleTime.getMinutes().toString().padStart(2,'0');
+      tbody.innerHTML+=`<tr>
+        <td>${sale.name}</td><td>${sale.price}</td><td>${sale.qty}</td><td>${sale.price*sale.qty}</td><td>${time24}</td>
+      </tr>`;
+      totalQty+=sale.qty; totalSales+=sale.price*sale.qty;
+    }
+  });
+  document.getElementById("todayTotalQty").textContent=totalQty;
+  document.getElementById("todayTotalSales").textContent=totalSales;
+  document.getElementById("todayRemainingQty").textContent=totalRemaining;
+}
+
+function addItem(){
+  const name=document.getElementById("itemName").value.trim();
+  const size=document.getElementById("itemSize").value.trim();
+  const qty=parseInt(document.getElementById("itemQty").value);
+  const price=parseInt(document.getElementById("itemPrice").value);
+  const password=document.getElementById("adminPassword").value;
+  if(password!==localStorage.getItem("adminPassword")){alert("Нууц үг буруу!"); return;}
+  if(!name || !size || qty<=0 || price<=0){alert("Зөв мэдээлэл оруулна уу!"); return;}
+  const exist=inventory.find(i=>i.name.toLowerCase()===name.toLowerCase() && i.size===size);
+  if(exist){ exist.qty+=qty; exist.price=price; } else { inventory.push({name,size,qty,price}); }
+  document.getElementById("itemName").value=""; document.getElementById("itemSize").value=""; document.getElementById("itemQty").value=""; document.getElementById("itemPrice").value=""; document.getElementById("adminPassword").value="";
+  updateInventoryTable();
+}
+
+function editItem(index){
+  const password=prompt("Нууц үгээ оруулна уу:");
+  if(password!==localStorage.getItem("adminPassword")){ alert("Нууц үг буруу!"); return; }
+  const newName=prompt("Шинэ нэр:", inventory[index].name);
+  const newSize=prompt("Шинэ хэмжээ:", inventory[index].size);
+  const newQty=parseInt(prompt("Шинэ тоо:", inventory[index].qty));
+  const newPrice=parseInt(prompt("Шинэ үнэ:", inventory[index].price));
+  if(newName && newSize && newQty>=0 && newPrice>=0){ inventory[index]={name:newName,size:newSize,qty:newQty,price:newPrice}; updateInventoryTable(); }
+}
+
+function deleteItem(index){
+  const password=prompt("Нууц үгээ оруулна уу:");
+  if(password!==localStorage.getItem("adminPassword")){ alert("Нууц үг буруу!"); return; }
+  if(confirm(`${inventory[index].name} устгах уу?`)){ inventory.splice(index,1); updateInventoryTable(); }
+}
+
+function sellItem(){
+  const index=parseInt(document.getElementById("sellItem").value);
+  const qty=parseInt(document.getElementById("sellQty").value);
+  if(isNaN(index)||isNaN(qty)||qty<=0){ alert("Зөв тоо оруулна уу!"); return;}
+  if(inventory[index].qty<qty){ alert("Хэтэрхий их бараа зарах гэж байна!"); return; }
+  inventory[index].qty-=qty;
+  const now=new Date();
+  sales.push({ name: inventory[index].name, price: inventory[index].price, qty: qty, date: now.toLocaleDateString(), dateTime: now.toISOString() });
+  updateInventoryTable(); updateSalesTable(); document.getElementById("sellQty").value="";
+}
+
+function changePassword(){
+  const current=document.getElementById("currentPassword").value;
+  const newPass=document.getElementById("newPassword").value;
+  if(current!==localStorage.getItem("adminPassword")){alert("Одоогийн нууц үг буруу!"); return;}
+  if(!newPass){alert("Шинэ нууц үг оруулна уу!"); return;}
+  localStorage.setItem("adminPassword", newPass);
+  alert("Нууц үг амжилттай солигдлоо!"); document.getElementById("currentPassword").value=""; document.getElementById("newPassword").value="";
+}
+
+function filterSales(){
+  const selectedDate=document.getElementById("filterDate").value; if(!selectedDate) return;
+  const tbody=document.querySelector("#salesTable tbody"); tbody.innerHTML="";
+  let totalQty=0, totalSales=0;
+  const now = new Date();
+  sales.forEach(sale=>{
+    const saleDate = new Date(sale.date); const filterDate = new Date(selectedDate);
+    if(saleDate.toDateString()===filterDate.toDateString()){
+      const expireDate = new Date(saleDate); expireDate.setDate(expireDate.getDate()+31);
+      const remainingDays = Math.max(Math.ceil((expireDate-now)/(1000*60*60*24)),0);
+      tbody.innerHTML+=`<tr>
+        <td>${sale.name}</td><td>${sale.price}</td><td>${sale.qty}</td><td>${sale.price*sale.qty}</td>
+        <td>${new Date(sale.dateTime).toLocaleString('en-GB')}</td>
+        <td>${expireDate.toISOString().split('T')[0]}</td>
+        <td>${remainingDays}</td>
+      </tr>`;
+      totalQty+=sale.qty; totalSales+=sale.price*sale.qty;
+    }
+  });
+  document.getElementById("filterTotalQty").textContent=totalQty;
+  document.getElementById("filterTotalSales").textContent=totalSales;
+}
+
+function clearFilter(){ document.getElementById("filterDate").value=""; updateSalesTable(); }
+
+function searchInventory(){
+  const nameVal=document.getElementById("searchItem").value.toLowerCase();
+  const sizeVal=document.getElementById("searchSize").value.toLowerCase();
+  const qtyVal=parseInt(document.getElementById("searchQty").value);
+  const tbody=document.querySelector("#inventoryTable tbody"); tbody.innerHTML="";
+  inventory.forEach((item,index)=>{
+    if((!nameVal||item.name.toLowerCase().includes(nameVal)) &&
+       (!sizeVal||item.size.toLowerCase().includes(sizeVal)) &&
+       (!qtyVal||item.qty===qtyVal)){
+      tbody.innerHTML+=`<tr>
+        <td>${item.name}</td><td>${item.size}</td><td>${item.qty}</td><td>${item.price}</td><td>${item.qty*item.price}</td>
+        <td><button onclick="editItem(${index})">Засах</button></td>
+        <td><button onclick="deleteItem(${index})">Устгах</button></td>
+      </tr>`;
+    }
+  });
+}
+
+function exportData(){ const dataStr="data:text/json;charset=utf-8,"+encodeURIComponent(JSON.stringify({inventory,sales})); const dlAnchor = document.createElement("a"); dlAnchor.setAttribute("href", dataStr); dlAnchor.setAttribute("download","backup.json"); dlAnchor.click(); alert("Мэдээлэл амжилттай экспортлогдлоо!"); }
+
+function importData(){
+  const file=document.getElementById("importFile").files[0]; if(!file){alert("Файл сонгоно уу!"); return;}
+  const reader=new FileReader();
+  reader.onload=function(e){
+    try{ const imported=JSON.parse(e.target.result);
+      if(imported.inventory && imported.sales){ inventory=imported.inventory; sales=imported.sales; updateInventoryTable(); updateSalesTable(); alert("Мэдээлэл амжилттай импортлогдлоо!"); }
+      else alert("Файл буруу бүтэцтэй байна!");
+    }catch(err){alert("Файл уншихад алдаа гарлаа!");}
+  };
+  reader.readAsText(file);
+}
+
+updateInventoryTable();
+updateSalesTable();
+</script>
+</body>
+</html>
